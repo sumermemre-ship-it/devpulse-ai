@@ -719,7 +719,7 @@
   async function bootstrap() {
     setupIosInstallBanner();
     bindEvents();
-    await initServiceWorker();
+    initServiceWorker();
     await Promise.all([loadStats(), loadArticles()]);
 
     // Bildirimden tıklanıp açıldıysa ilgili haberi doğrudan aç
