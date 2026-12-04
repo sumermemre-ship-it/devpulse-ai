@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>DevPulse AI — Doğrulanmış YZ &amp; Yazılım Haberleri</title>
+
+  <!-- iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DevPulse AI" />
+  <meta name="theme-color" content="#090B10" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="11" stroke="url(#g1)" stroke-width="2" stroke-opacity="0.45"/>
+              <circle cx="14" cy="14" r="6.5" stroke="url(#g1)" stroke-width="2" stroke-opacity="0.75"/>
+              <path d="M14 6.5L15.7 12.3L21.5 14L15.7 15.7L14 21.5L12.3 15.7L6.5 14L12.3 12.3L14 6.5Z" fill="url(#g1)"/>
+              <defs>
+                <linearGradient id="g1" x1="3" y1="3" x2="25" y2="25" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8"/>
+                  <stop offset="1" stop-color="#34D399"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">DevPulse AI</h1>
+            <p class="brand-sub" id="headerSubtitle">Doğrulanmış YZ &amp; Kod Radarı</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="scanBtn" title="Şimdi Tara ve Doğrula" aria-label="Şimdi Tara">
+            <svg class="spin-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+            <span class="btn-label">Tara</span>
+          </button>
+        </div>
+      </div>
+      <!-- Live Scan Banner -->
+      <div class="scan-banner hidden" id="scanBanner">
+        <span class="pulse-dot"></span>
+        <span id="scanBannerText">Kaynaklar taranıyor...</span>
+      </div>
+    </header>
+
+    <!-- iOS Install Banner -->
+    <section class="ios-banner hidden" id="iosInstallBanner">
+      <div class="ios-banner-head">
+        <strong>iPhone Bildirimleri İçin Ana Ekrana Ekle</strong>
+        <button class="close-mini" id="dismissIosBanner" aria-label="Kapat">&times;</button>
+      </div>
+      <p>iOS'ta gerçek bildirim alabilmek için Safari alt çubuğundaki <strong>Paylaş</strong> simgesine dokunup <strong>"Ana Ekrana Ekle"</strong> de, sonra uygulamayı ana ekrandan aç.</p>
+    </section>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- FEED VIEW -->
+      <section class="view active" id="view-feed">
+        <div class="stats-row" id="statsRow">
+          <div class="stat-pill">
+            <span class="stat-num" id="statVerified">-</span>
+            <span class="stat-lbl">Doğrulanmış</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num" id="statSources">-</span>
+            <span class="stat-lbl">Kaynak</span>
+          </div>
+          <div class="stat-pill" id="statAiPill">
+            <span class="stat-num" id="statAiMode">Çoklu</span>
+            <span class="stat-lbl">Doğrulama</span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="searchInput" placeholder="OpenAI, Gemini, Rust, Python ara..." autocomplete="off" />
+          </div>
+          <label class="verified-toggle" title="Yalnızca doğrulanmış haberleri göster">
+            <input type="checkbox" id="verifiedOnlyToggle" checked />
+            <span class="toggle-chip">✓ Doğrulanmış</span>
+          </label>
+        </div>
+
+        <div class="category-pills" id="categoryPills">
+          <button class="cat-pill active" data-cat="all">Tümü</button>
+          <button class="cat-pill" data-cat="ai">Yapay Zeka</button>
+          <button class="cat-pill" data-cat="programming">Programlama</button>
+          <button class="cat-pill" data-cat="tools">Araçlar</button>
+          <button class="cat-pill" data-cat="research">Araştırma</button>
+          <button class="cat-pill" data-cat="security">Güvenlik</button>
+        </div>
+
+        <div class="articles-list" id="articlesList">
+          <div class="empty-state">
+            <div class="spinner"></div>
+            <p>Doğrulanmış haberler yükleniyor...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- NOTIFICATIONS VIEW -->
+      <section class="view" id="view-alerts">
+        <div class="card push-hero-card">
+          <div class="push-hero-top">
+            <div class="push-icon-badge" id="pushStatusIcon">🔔</div>
+            <div>
+              <h2 class="card-title">iOS Push Bildirimleri</h2>
+              <p class="card-sub" id="pushStatusText">Bildirim durumu kontrol ediliyor...</p>
+            </div>
+          </div>
+          <div class="push-actions-row">
+            <button class="btn btn-primary" id="togglePushBtn">Bildirimleri Aktifleştir</button>
+            <button class="btn btn-secondary" id="testPushBtn">Test Bildirimi Gönder</button>
+          </div>
+          <div class="push-meta" id="pushMetaInfo"></div>
+        </div>
+
+        <div class="section-head">
+          <h3>Gönderilen Bildirim Geçmişi</h3>
+          <button class="text-btn" id="refreshNotifBtn">Yenile</button>
+        </div>
+        <div class="notif-list" id="notifLogsList">
+          <div class="empty-state"><p>Henüz bildirim geçmişi yok.</p></div>
+        </div>
+      </section>
+
+      <!-- BOOKMARKS VIEW -->
+      <section class="view" id="view-bookmarks">
+        <div class="section-head">
+          <h3>Kayıtlı Haberler</h3>
+        </div>
+        <div class="articles-list" id="bookmarksList">
+          <div class="empty-state"><p>Henüz kaydettiğin bir haber yok.</p></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <form id="settingsForm" class="settings-stack">
+          <div class="card">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">Yapay Zeka Doğrulama Motoru</h2>
+                <p class="card-sub">Gemini API ile çoklu kaynak doğrulama + Türkçe özet</p>
+              </div>
+              <span class="badge" id="geminiStatusBadge">Pasif</span>
+            </div>
+
+            <div class="field">
+              <label for="geminiKeyInput">Gemini API Anahtarı</label>
+              <input type="password" id="geminiKeyInput" placeholder="AIzaSy... (boş bırakılırsa mevcut anahtar korunur)" autocomplete="off" />
+              <small class="hint">
+                Ücretsiz anahtar almak için: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+                Anahtar yoksa uygulama çoklu kaynak güven skoruyla çalışmaya devam eder.
+              </small>
+            </div>
+
+            <div class="field">
+              <label for="geminiModelInput">Gemini Modeli</label>
+              <select id="geminiModelInput">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Önerilen · Hızlı)</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro (Derin Analiz)</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash (Yedek)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Bildirim &amp; Doğrulama Kuralları</h2>
+
+            <div class="field">
+              <div class="field-row">
+                <label for="minVerifInput">Min. Doğrulama Skoru</label>
+                <strong id="minVerifVal">%72</strong>
+              </div>
+              <input type="range" id="minVerifInput" min="50" max="95" step="1" value="72" />
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label for="minImpInput">Min. Önem Skoru</label>
+                <strong id="minImpVal">%65</strong>
+              </div>
+              <input type="range" id="minImpInput" min="40" max="95" step="1" value="65" />
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="scanIntervalInput">Tarama Sıklığı</label>
+                <select id="scanIntervalInput">
+                  <option value="15">Her 15 dk</option>
+                  <option value="30">Her 30 dk</option>
+                  <option value="60">Her 1 saat</option>
+                  <option value="120">Her 2 saat</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dailyLimitInput">Günlük Bildirim Limiti</label>
+                <input type="number" id="dailyLimitInput" min="1" max="30" value="8" />
+              </div>
+            </div>
+
+            <div class="field switch-row">
+              <label for="quietEnabledInput">Sessiz Saatler (Türkiye Saati)</label>
+              <input type="checkbox" id="quietEnabledInput" checked />
+            </div>
+            <div class="two-col">
+              <div class="field">
+                <label for="quietStartInput">Başlangıç</label>
+                <input type="time" id="quietStartInput" value="23:30" />
+              </div>
+              <div class="field">
+                <label for="quietEndInput">Bitiş</label>
+                <input type="time" id="quietEndInput" value="08:00" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Bildirim Kategorileri</label>
+              <div class="check-grid" id="settingsCategories">
+                <label class="check-chip"><input type="checkbox" value="ai" checked /> Yapay Zeka</label>
+                <label class="check-chip"><input type="checkbox" value="programming" checked /> Programlama</label>
+                <label class="check-chip"><input type="checkbox" value="tools" checked /> Araçlar</label>
+                <label class="check-chip"><input type="checkbox" value="research" checked /> Araştırma</label>
+                <label class="check-chip"><input type="checkbox" value="security" checked /> Güvenlik</label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width">Ayarları Kaydet</button>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">iPhone Kurulum Rehberi (iOS 16.4+)</h2>
+            <ol class="guide-steps">
+              <li>Uygulamayı iPhone'da <strong>Safari</strong> ile HTTPS adresinden aç (bulut sunucu veya HTTPS tüneli).</li>
+              <li>Alt çubuktaki <strong>Paylaş (↑)</strong> butonuna dokun ve <strong>"Ana Ekrana Ekle"</strong> seçeneğini seç.</li>
+              <li>Ana ekranda oluşan <strong>DevPulse AI</strong> ikonuna dokunarak uygulamayı aç.</li>
+              <li><strong>Bildirimler</strong> sekmesine girip <strong>"Bildirimleri Aktifleştir"</strong> butonuna bas ve iOS iznini onayla.</li>
+              <li><strong>"Test Bildirimi Gönder"</strong> ile telefonuna anında bildirim düştüğünü doğrula!</li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Aktif Haber &amp; Makale Kaynakları</h2>
+            <div class="sources-grid" id="sourcesGrid"></div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Bottom iOS Tab Bar -->
+    <nav class="tabbar" aria-label="Ana Menü">
+      <button class="tab-btn active" data-view="feed">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>
+        </svg>
+        <span>Akış</span>
+      </button>
+      <button class="tab-btn" data-view="alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span>Bildirimler</span>
+      </button>
+      <button class="tab-btn" data-view="bookmarks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Kayıtlılar</span>
+      </button>
+      <button class="tab-btn" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Ayarlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Verification & Article Detail Bottom Sheet -->
+  <div class="sheet-backdrop hidden" id="articleSheetBackdrop">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-scroll" id="sheetContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

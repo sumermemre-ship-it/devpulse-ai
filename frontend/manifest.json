@@ -1,0 +1,27 @@
+{
+  "name": "DevPulse AI — Doğrulanmış YZ & Yazılım Haberleri",
+  "short_name": "DevPulse AI",
+  "description": "Google News, Hacker News ve resmi teknoloji kaynaklarından doğrulanmış yapay zeka ve programlama haberlerini anında iPhone'una bildirim olarak gönderir.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090B10",
+  "theme_color": "#090B10",
+  "lang": "tr",
+  "categories": ["news", "developer", "technology"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
