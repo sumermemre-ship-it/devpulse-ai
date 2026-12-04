@@ -413,6 +413,20 @@
       state.swRegistration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
       if ("pushManager" in state.swRegistration) {
         state.pushSubscription = await state.swRegistration.pushManager.getSubscription();
+        // Sunucu yeniden başlarsa cihaz aboneliğini sessizce yeniden senkronize et
+        if (state.pushSubscription) {
+          const subJson = state.pushSubscription.toJSON();
+          if (subJson && subJson.endpoint && subJson.keys) {
+            await api("/api/push/subscribe", {
+              method: "POST",
+              body: JSON.stringify({
+                endpoint: subJson.endpoint,
+                keys: { p256dh: subJson.keys.p256dh, auth: subJson.keys.auth },
+                device_name: detectDeviceName(),
+              }),
+            }).catch(() => {});
+          }
+        }
       }
     } catch (err) {
       console.warn("Service Worker kaydı başarısız:", err);
